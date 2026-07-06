@@ -49,11 +49,20 @@ check("Redis reachable", lambda:
 
 print("\n=== KAFKA ===")
 def check_kafka_topics():
+    # Try multiple possible container names for robustness
+    container_name = "day28-lab-assignment-kafka-1"
     result = subprocess.run(
-        ["docker", "exec", "lab28-kafka-1", "kafka-topics", "--list",
+        ["docker", "exec", container_name, "kafka-topics", "--list",
          "--bootstrap-server", "localhost:9092"],
         capture_output=True, text=True
     )
+    if "data.raw" not in result.stdout:
+        # Fallback to direct check or internal port
+        result = subprocess.run(
+            ["docker", "exec", "day28-lab-assignment-kafka-1", "kafka-topics", "--list",
+             "--bootstrap-server", "localhost:29092"],
+            capture_output=True, text=True
+        )
     assert "data.raw" in result.stdout
 
 check("Kafka topics exist", check_kafka_topics)
